@@ -1,5 +1,5 @@
 <?php
-define('PLUGIN_ASSETHANDOVER_VERSION',  '1.2.0');
+define('PLUGIN_ASSETHANDOVER_VERSION',  '1.2.1');
 define('PLUGIN_ASSETHANDOVER_MIN_GLPI', '12.0.0');
 
 function plugin_version_assethandover() {

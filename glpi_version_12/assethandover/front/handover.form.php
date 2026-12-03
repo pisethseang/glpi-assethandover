@@ -1149,8 +1149,17 @@ toggleEmpty();
             return;
         }
 
-        // Sort by date
-        allEvents.sort((a,b) => a.date_creation.localeCompare(b.date_creation));
+        // Keep events in chronological order even when legacy records have
+        // no date_creation. Use the handover/return business date as fallback.
+        const historyEventDate = (ev) => {
+            const businessDate = ev.request_type === 'return'
+                ? ev.return_date : ev.handover_date;
+            return String(ev.date_creation || businessDate || ev.handover_date || ev.return_date || '');
+        };
+        allEvents.sort((a, b) => {
+            const dateOrder = historyEventDate(a).localeCompare(historyEventDate(b));
+            return dateOrder || (Number(a.handover_id || 0) - Number(b.handover_id || 0));
+        });
 
         // Group by asset (serial_number or asset_number)
         const byAsset = {};
@@ -1219,8 +1228,8 @@ toggleEmpty();
                 const isCurrent   = ev.handover_id == currentId;
                 const staffName   = esc(ev.user_fullname || '—');
                 const updatedBy   = esc(isHandover ? (ev.assigned_by||'—') : (ev.checked_by||'—'));
-                const dateRaw     = (isHandover ? ev.handover_date : ev.return_date) || ev.date_creation.substring(0,10);
-                const timeRaw     = ev.date_creation ? ev.date_creation.substring(11,16) : '';
+                const dateRaw     = (isHandover ? ev.handover_date : ev.return_date) || historyEventDate(ev).slice(0, 10) || '—';
+                const timeRaw     = ev.date_creation ? String(ev.date_creation).slice(11, 16) : '';
                 const rowBg       = isCurrent ? '#fffbeb' : (idx % 2 === 1 ? '#fafafa' : '#fff');
                 const typeBadge   = isHandover
                     ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe"><i class="fas fa-share" style="font-size:8px"></i> Handover</span>`

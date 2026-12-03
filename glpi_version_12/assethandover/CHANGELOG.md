@@ -1,3 +1,11 @@
+## v1.2.1 -- 2026-12-03 (GLPI 12 Asset History fix)
+
+- Fixed Asset History failing to render when legacy records have NULL `date_creation`.
+- History sort now falls back to the handover or return date and then record ID.
+- Fixed the history date display fallback to avoid calling substring on NULL.
+- No schema changes, no migration, and no changes to handover/return data.
+- All existing search, list, PDF, export, permissions and forms retained.
+
 ## 1.2.0 UAT URL compatibility hotfix (2026-11-01)
 - Corrected GLPI 12 crash caused by removed `Plugin::getWebDir()`.
 - Canonical URLs for plugin menu, AJAX searches, and front forms.
